@@ -30,12 +30,14 @@ class Compiler extends BaseCompiler implements CompilerInterface
 
         if (!$this->files->exists($compiled_path)) {
             $this->files->replace($compiled_path, $target);
+
             return;
         }
 
         $existing_hash = $this->files->hash($compiled_path, self::ALGORITHM);
         if (hash(self::ALGORITHM, $target) !== $existing_hash) {
             $this->files->replace($compiled_path, $target);
+
             return;
         }
 

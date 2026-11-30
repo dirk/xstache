@@ -1,4 +1,6 @@
 .DS_Store
+.php-cs-fixer.cache
+.php-cs-fixer.php
 .vscode
 coverage
 coverage.xml

@@ -18,7 +18,7 @@ class Engine implements EngineInterface
 
     /**
      * @param string $path
-     * @param array $data
+     *
      * @return string
      */
     public function get($path, array $data = [])
@@ -29,6 +29,7 @@ class Engine implements EngineInterface
 
         $compiled_path = $this->compiler->getCompiledPath($path);
         $template = $this->files->getRequire($compiled_path);
+
         return call_user_func($template, new Context($data));
     }
 }

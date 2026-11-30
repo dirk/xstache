@@ -37,6 +37,7 @@ class CompilerTest extends TestCase
             ->method('replace')
             ->with(self::COMPILED_PATH, $this->callback(function ($content) use (&$target) {
                 $target = $content;
+
                 return true;
             }));
 
@@ -68,6 +69,7 @@ class CompilerTest extends TestCase
             ->method('replace')
             ->with(self::COMPILED_PATH, $this->callback(function ($content) use (&$target) {
                 $target = $content;
+
                 return true;
             }));
 
@@ -94,6 +96,7 @@ class CompilerTest extends TestCase
             ->willReturnMap([
                 [self::PATH, '<b>Hello world!</b>'],
             ]);
+
         return $files;
     }
 }
