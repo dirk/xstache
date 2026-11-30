@@ -8,11 +8,12 @@ class Context
 {
     public function __construct(
         private readonly mixed $data,
-        private readonly Context|null $parent = null,
+        private readonly ?Context $parent = null,
     ) {
     }
 
-    public function value(array $keys): mixed {
+    public function value(array $keys): mixed
+    {
         $found = true;
         $value = $this->data;
         foreach ($keys as $key) {
@@ -30,12 +31,15 @@ class Context
                 break;
             }
         }
+
         if ($found) {
             return $value;
         }
+
         if ($this->parent) {
             return $this->parent->value($keys);
         }
+
         return null;
     }
 }

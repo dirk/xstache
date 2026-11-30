@@ -8,7 +8,7 @@ class AttributeNode
 {
     public function __construct(
         public readonly IdentifierNode $name,
-        public readonly VariableNode|null $value,
+        public readonly ?VariableNode $value,
     ) {
     }
 }

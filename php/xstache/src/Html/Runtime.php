@@ -28,13 +28,14 @@ class Runtime
     }
 
     public static function attributes(
-        /** @phan-suppress-next-line PhanUnusedPublicNoOverrideMethodParameter */
+        /* @phan-suppress-next-line PhanUnusedPublicNoOverrideMethodParameter */
         Context $context,
         array $attributes,
     ): string {
         if (empty($attributes)) {
             return '';
         }
+
         $buffer = [];
         foreach ($attributes as $key => $value) {
             if ($value) {
@@ -49,6 +50,7 @@ class Runtime
                 $buffer[] = $attribute;
             }
         }
+
         return implode('', $buffer);
     }
 
@@ -61,6 +63,7 @@ class Runtime
         if (!$value) {
             return '';
         }
+
         return self::repeat($context, $value, $implementation);
     }
 
@@ -73,6 +76,7 @@ class Runtime
         if ($value) {
             return '';
         }
+
         return self::repeat($context, $value, $implementation);
     }
 
@@ -82,16 +86,19 @@ class Runtime
         $implementation,
     ): string {
         $render = fn($data) => $implementation(new Context($data, $context));
+
         return is_array($value)
             ? implode('', array_map($render, $value))
             : $render($value);
     }
 
-    private static function coerceToString($input): string {
-        return $input ? (string)$input : '';
+    private static function coerceToString($input): string
+    {
+        return $input ? (string) $input : '';
     }
 
-    private static function escape(string $input): string {
+    private static function escape(string $input): string
+    {
         return htmlspecialchars($input);
     }
 }

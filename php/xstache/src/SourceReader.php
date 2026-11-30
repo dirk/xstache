@@ -20,29 +20,32 @@ class SourceReader
         return new SourceLocation($this->line, $this->column);
     }
 
-    public function peek(int $count = 1): string|null
+    public function peek(int $count = 1): ?string
     {
         if ($this->eof()) {
             return null;
         }
+
         return $count === 1
             ? $this->input[$this->index]
             : substr($this->input, $this->index, $count);
     }
 
-    public function read(): string | null
+    public function read(): ?string
     {
         if ($this->eof()) {
             return null;
         }
+
         $char = $this->input[$this->index];
-        $this->index++;
+        ++$this->index;
         if ($char === "\n") {
-            $this->line++;
+            ++$this->line;
             $this->column = 1;
         } else {
-            $this->column++;
+            ++$this->column;
         }
+
         return $char;
     }
 
@@ -52,6 +55,7 @@ class SourceReader
         while (!$this->eof() && $predicate($this->input[$this->index])) {
             $result .= $this->read();
         }
+
         return $result;
     }
 

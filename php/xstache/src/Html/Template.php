@@ -15,6 +15,7 @@ class Template
         array $data = [],
     ): string {
         $context = new Context($data);
+
         return ($this->implementation)($context);
     }
 }
