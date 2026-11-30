@@ -239,7 +239,6 @@ return [
     // your application should be included in this list.
     'directory_list' => [
         'src',
-        'vendor/dirk/xstache/src',
         'vendor/laravel/framework/src/Illuminate',
         'vendor/mockery/mockery/library/Mockery',
         'vendor/phan/phan/src/Phan',
@@ -248,6 +247,7 @@ return [
         'vendor/spatie/phpunit-snapshot-assertions/src',
         'vendor/symfony/console',
         'vendor/symfony/finder',
+        'vendor/xstache/xstache/src',
     ],
 
     // A list of individual files to include in analysis
