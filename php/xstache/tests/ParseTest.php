@@ -41,7 +41,7 @@ class ParseTest extends TestCase
 
     public function testTextNode(): void
     {
-        $raw = "Hello, World!";
+        $raw = 'Hello, World!';
         $reader = new SourceReader($raw);
         $textNode = Parse::text($reader);
         $this->assertInstanceOf(Ast\TextNode::class, $textNode);
@@ -74,7 +74,7 @@ class ParseTest extends TestCase
 
     public function testElementMissingClosingTag(): void
     {
-        $this->expectExceptionMessage("Expected closing element tag at 1:6");
+        $this->expectExceptionMessage('Expected closing element tag at 1:6');
         Parse::element(new SourceReader('<div>'));
     }
 
@@ -152,7 +152,7 @@ class ParseTest extends TestCase
     public function testSectionMissingClosingTag(): void
     {
         // TODO: Improve this to something like "Expected '{/foo}', got 'EOF' at 1:8".
-        $this->expectExceptionMessage("Expected closing section tag at 1:10");
+        $this->expectExceptionMessage('Expected closing section tag at 1:10');
         Parse::section(new SourceReader('{#foo}bar'));
     }
 

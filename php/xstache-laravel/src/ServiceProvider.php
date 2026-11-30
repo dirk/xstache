@@ -42,9 +42,10 @@ class ServiceProvider extends BaseServiceProvider
             'xstache',
             function () {
                 $app = Container::getInstance();
+
                 return new Engine(
                     $app->make('xstache.compiler'),
-                    /** @phan-suppress-next-line PhanTypeMismatchArgument */
+                    /* @phan-suppress-next-line PhanTypeMismatchArgument */
                     $app->make('files'),
                 );
             },

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @phan-file-suppress PhanPluginDuplicateAdjacentStatement
  */
@@ -16,11 +17,10 @@ class Parse
         $reader = new SourceReader($source);
         $children = self::children($reader);
         if (!$reader->eof()) {
-            throw new ParseException(
-                sprintf("Unparsed input (stopped at '%s')", $reader->peek() ?? self::EOF),
-                $reader->location(),
-            );
+            $message = sprintf("Unparsed input (stopped at '%s')", $reader->peek() ?? self::EOF);
+            throw new ParseException($message, $reader->location());
         }
+
         return new Ast\NodeList($children);
     }
 
@@ -36,7 +36,7 @@ class Parse
 
             if (!$children) {
                 $children = $child;
-            } else if (is_array($children)) {
+            } elseif (is_array($children)) {
                 $children[] = $child;
             } else {
                 $children = [$children, $child];
@@ -46,7 +46,7 @@ class Parse
         return $children;
     }
 
-    public static function child(SourceReader $reader): Ast\Child|null
+    public static function child(SourceReader $reader): ?Ast\Child
     {
         $text = self::text($reader);
         if ($text) {
@@ -71,7 +71,7 @@ class Parse
         return null;
     }
 
-    public static function element(SourceReader $reader): Ast\ElementNode|null
+    public static function element(SourceReader $reader): ?Ast\ElementNode
     {
         $opening = self::openingElement($reader);
         if (!$opening) {
@@ -84,26 +84,23 @@ class Parse
                 null,
                 null,
             );
-        } else {
-            $children = self::children($reader);
-
-            $closing = self::closingElement($reader);
-            if (!$closing) {
-                throw new ParseException(
-                    'Expected closing element tag',
-                    $reader->location(),
-                );
-            }
-
-            return new Ast\ElementNode(
-                $opening,
-                $closing,
-                $children,
-            );
         }
+
+        $children = self::children($reader);
+
+        $closing = self::closingElement($reader);
+        if (!$closing) {
+            throw new ParseException('Expected closing element tag', $reader->location());
+        }
+
+        return new Ast\ElementNode(
+            $opening,
+            $closing,
+            $children,
+        );
     }
 
-    private static function openingElement(SourceReader $reader): Ast\ElementOpeningNode|null
+    private static function openingElement(SourceReader $reader): ?Ast\ElementOpeningNode
     {
         $peek = $reader->peek(2);
         if (!$peek || $peek[0] !== '<' || $peek === '</') {
@@ -113,10 +110,11 @@ class Parse
 
         $name = self::identifier($reader);
         if (!$name) {
-            throw new ParseException(
-                sprintf("Expected identifier, got '%s'", $reader->peek() ?? self::EOF),
-                $reader->location(),
+            $message = sprintf(
+                "Expected identifier, got '%s'",
+                $reader->peek() ?? self::EOF,
             );
+            throw new ParseException($message, $reader->location());
         }
 
         $attributes = [];
@@ -124,7 +122,7 @@ class Parse
             $separator = self::whitespace($reader);
             // There must be some sort of whitespace (newline, space, tab, etc.) after the element
             // name/preceding attribute.
-            if ($separator === "") {
+            if ($separator === '') {
                 break;
             }
 
@@ -144,10 +142,11 @@ class Parse
         $location = $reader->location();
         $char = $reader->read();
         if ($char !== '>') {
-            throw new ParseException(
-                sprintf("Expected '>', got '%s'", $char ?? self::EOF),
-                $location,
+            $message = sprintf(
+                "Expected '>', got '%s'",
+                $char ?? self::EOF,
             );
+            throw new ParseException($message, $location);
         }
 
         return new Ast\ElementOpeningNode(
@@ -157,7 +156,7 @@ class Parse
         );
     }
 
-    private static function closingElement(SourceReader $reader): Ast\ElementClosingNode|null
+    private static function closingElement(SourceReader $reader): ?Ast\ElementClosingNode
     {
         if ($reader->peek(2) !== '</') {
             return null;
@@ -167,26 +166,28 @@ class Parse
 
         $name = self::identifier($reader);
         if (!$name) {
-            throw new ParseException(
-                sprintf("Expected identifier, got '%s'", $reader->peek() ?? self::EOF),
-                $reader->location(),
+            $message = sprintf(
+                "Expected identifier, got '%s'",
+                $reader->peek() ?? self::EOF,
             );
+            throw new ParseException($message, $reader->location());
         }
 
         self::whitespace($reader);
         $location = $reader->location();
         $char = $reader->read();
         if ($char !== '>') {
-            throw new ParseException(
-                sprintf("Expected '>', got '%s'", $char ?? self::EOF),
-                $location,
+            $message = sprintf(
+                "Expected '>', got '%s'",
+                $char ?? self::EOF,
             );
+            throw new ParseException($message, $location);
         }
 
         return new Ast\ElementClosingNode($name);
     }
 
-    public static function attribute(SourceReader $reader): Ast\AttributeNode|null
+    public static function attribute(SourceReader $reader): ?Ast\AttributeNode
     {
         $name = self::identifier($reader);
         if (!$name) {
@@ -200,33 +201,34 @@ class Parse
             if ($variable) {
                 $value = $variable;
             } else {
-                throw new ParseException(
-                    sprintf("Expected variable, got '%s'", $reader->peek() ?? self::EOF),
-                    $reader->location(),
+                $message = sprintf(
+                    "Expected variable, got '%s'",
+                    $reader->peek() ?? self::EOF,
                 );
+                throw new ParseException($message, $reader->location());
             }
         }
 
         return new Ast\AttributeNode($name, $value);
     }
 
-    public static function text(SourceReader $reader): Ast\TextNode|null
+    public static function text(SourceReader $reader): ?Ast\TextNode
     {
         $contains_text = false;
+
         $value = $reader->readWhile(function (string $char) use (&$contains_text): bool {
             if (self::isWhitespace($char)) {
                 return true;
-            } else if ($char === '<' || $char === '{') {
+            } elseif ($char === '<' || $char === '{') {
                 return false;
-            } else {
-                $contains_text = true;
-                return true;
             }
+
+            $contains_text = true;
+
+            return true;
         });
-        if ($value && $contains_text) {
-            return new Ast\TextNode($value);
-        }
-        return null;
+
+        return ($value && $contains_text) ? new Ast\TextNode($value) : null;
     }
 
     public static function section(SourceReader $reader): Ast\SectionNode|Ast\InvertedSectionNode|null
@@ -242,10 +244,7 @@ class Parse
 
         $closing = self::closingSection($reader);
         if (!$closing) {
-            throw new ParseException(
-                'Expected closing section tag',
-                $reader->location(),
-            );
+            throw new ParseException('Expected closing section tag', $reader->location());
         }
 
         return $inverted
@@ -261,7 +260,7 @@ class Parse
             );
     }
 
-    private static function openingSection(SourceReader $reader, bool &$inverted): Ast\SectionOpeningNode|null
+    private static function openingSection(SourceReader $reader, bool &$inverted): ?Ast\SectionOpeningNode
     {
         $peek = $reader->peek(2);
         if ($peek !== '{#' && $peek !== '{^') {
@@ -278,16 +277,17 @@ class Parse
 
         $char = $reader->read();
         if ($char !== '}') {
-            throw new ParseException(
-                sprintf("Expected '}', got '%s'", $char ?? self::EOF),
-                $reader->location(),
+            $message = sprintf(
+                "Expected '}', got '%s'",
+                $char ?? self::EOF,
             );
+            throw new ParseException($message, $reader->location());
         }
 
         return new Ast\SectionOpeningNode($key);
     }
 
-    private static function closingSection(SourceReader $reader): Ast\SectionClosingNode|null
+    private static function closingSection(SourceReader $reader): ?Ast\SectionClosingNode
     {
         $peek = $reader->peek(2);
         if ($peek !== '{/') {
@@ -301,16 +301,17 @@ class Parse
 
         $char = $reader->read();
         if ($char !== '}') {
-            throw new ParseException(
-                sprintf("Expected '}', got '%s'", $char ?? self::EOF),
-                $reader->location(),
+            $message = sprintf(
+                "Expected '}', got '%s'",
+                $char ?? self::EOF,
             );
+            throw new ParseException($message, $reader->location());
         }
 
         return new Ast\SectionClosingNode($key);
     }
 
-    public static function variable(SourceReader $reader): Ast\VariableNode|null
+    public static function variable(SourceReader $reader): ?Ast\VariableNode
     {
         $peek = $reader->peek(2);
         if (
@@ -329,10 +330,11 @@ class Parse
 
         $char = $reader->read();
         if ($char !== '}') {
-            throw new ParseException(
-                sprintf("Expected '}', got '%s'", $char ?? self::EOF),
-                $reader->location(),
+            $message = sprintf(
+                "Expected '}', got '%s'",
+                $char ?? self::EOF,
             );
+            throw new ParseException($message, $reader->location());
         }
 
         return new Ast\VariableNode($key);
@@ -340,7 +342,7 @@ class Parse
 
     public static function key(SourceReader $reader): array
     {
-        $one = function (SourceReader $reader): Ast\KeyNode|null {
+        $one = function (SourceReader $reader): ?Ast\KeyNode {
             $value = $reader->readWhile(fn($char) => (
                 !self::isWhitespace($char)
                 && $char !== '.'
@@ -349,18 +351,17 @@ class Parse
             if ($value === '') {
                 return null;
             }
+
             return new Ast\KeyNode($value);
         };
 
         $head = $one($reader);
         if (!$head) {
-            throw new ParseException(
-                sprintf(
-                    "Unexpected character '%s' while parsing key",
-                    $reader->peek() ?? self::EOF,
-                ),
-                $reader->location(),
+            $message = sprintf(
+                "Unexpected character '%s' while parsing key",
+                $reader->peek() ?? self::EOF,
             );
+            throw new ParseException($message, $reader->location());
         }
 
         $parts = [$head];
@@ -371,13 +372,11 @@ class Parse
                 self::whitespace($reader);
                 $next = $one($reader);
                 if (!$next) {
-                    throw new ParseException(
-                        sprintf(
-                            "Unexpected character '%s' while parsing key",
-                            $reader->peek() ?? self::EOF,
-                        ),
-                        $reader->location(),
+                    $message = sprintf(
+                        "Unexpected character '%s' while parsing key",
+                        $reader->peek() ?? self::EOF,
                     );
+                    throw new ParseException($message, $reader->location());
                 }
                 $parts[] = $next;
             } else {
@@ -390,23 +389,23 @@ class Parse
 
     public static function isIdentifier(string $char): bool
     {
-        return (
+        return
             $char === '-'
             || ($char >= 'a' && $char <= 'z')
-            || ($char >= 'A' && $char <= 'Z')
-        );
+            || ($char >= 'A' && $char <= 'Z');
     }
 
-    public static function identifier(SourceReader $reader): Ast\IdentifierNode|null
+    public static function identifier(SourceReader $reader): ?Ast\IdentifierNode
     {
         $value = $reader->readWhile([self::class, 'isIdentifier']);
+
         return $value ? new Ast\IdentifierNode($value) : null;
     }
 
     public static function isWhitespace(string $char): bool
     {
         return match ($char) {
-            " ", "\t", "\n", "\r" => true,
+            ' ', "\t", "\n", "\r" => true,
             default => false,
         };
     }

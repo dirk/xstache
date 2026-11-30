@@ -49,6 +49,7 @@ class TemplateTest extends TestCase
     {
         $node_list = Parse::parse($source);
         $implementation = eval(Compile::compile($node_list));
+
         return new Template($implementation);
     }
 }

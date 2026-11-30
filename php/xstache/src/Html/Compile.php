@@ -24,6 +24,7 @@ class Compile
     public function nodeList(Ast\NodeList $node_list): string
     {
         $indent = $this->indent(0);
+
         return sprintf(
             'use \\Xstache\\Html\\Runtime as XR;%sreturn function ($context) {%sreturn %s;%s};',
             $indent,
@@ -49,6 +50,7 @@ class Compile
                     $this->child($child, $indent + 1),
                 );
             }
+
             return implode('.', $output);
         }
 
@@ -59,22 +61,17 @@ class Compile
     {
         if ($child instanceof Ast\ElementNode) {
             return $this->element($child, $indent);
-
-        } else if ($child instanceof Ast\SectionNode) {
+        } elseif ($child instanceof Ast\SectionNode) {
             return $this->section($child, $indent);
-
-        } else if ($child instanceof Ast\InvertedSectionNode) {
+        } elseif ($child instanceof Ast\InvertedSectionNode) {
             return $this->invertedSection($child, $indent);
-
-        } else if ($child instanceof Ast\TextNode) {
+        } elseif ($child instanceof Ast\TextNode) {
             return $this->text($child);
-
-        } else if ($child instanceof Ast\VariableNode) {
+        } elseif ($child instanceof Ast\VariableNode) {
             return $this->variable($child);
-
-        } else {
-            throw new LogicException(sprintf("Unsupported child type '%s'", get_class($child)));
         }
+
+        throw new LogicException(sprintf("Unsupported child type '%s'", get_class($child)));
     }
 
     public function element(Ast\ElementNode $element, int $indent = 0): string
@@ -102,7 +99,7 @@ class Compile
         $implementation = $self_closing
             ? 'null'
             : sprintf(
-                "function (%s) {%sreturn %s;%s}",
+                'function (%s) {%sreturn %s;%s}',
                 $this->context(),
                 $this->indent($indent + 1),
                 $this->children($element->children, $indent + 2),
@@ -110,6 +107,7 @@ class Compile
             );
 
         $indent = $this->indent($indent);
+
         return sprintf(
             'XR::element(%s%s, %s%s, %s%s, %s%s)',
             $indent,
@@ -126,6 +124,7 @@ class Compile
     public function text(Ast\TextNode $text): string
     {
         $escaped = htmlspecialchars($text->value, ENT_QUOTES, 'UTF-8');
+
         return var_export($escaped, true);
     }
 
@@ -156,10 +155,12 @@ class Compile
         return '$context';
     }
 
-    public function indent(int $indent): string {
+    public function indent(int $indent): string
+    {
         if (!$this->indent_step) {
             return '';
         }
+
         return "\n" . str_repeat($this->indent_step, $indent);
     }
 
@@ -169,7 +170,7 @@ class Compile
         int $indent = 0,
     ): string {
         $implementation = sprintf(
-            "function (%s) {%sreturn %s;%s}",
+            'function (%s) {%sreturn %s;%s}',
             $this->context(),
             $this->indent($indent + 1),
             $this->children($section->getChildren(), $indent + 2),

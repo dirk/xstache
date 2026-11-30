@@ -6,8 +6,8 @@ namespace Xstache\Laravel;
 
 use Illuminate\Console\OutputStyle;
 use Illuminate\Console\View\Components\Factory;
-use Symfony\Component\Console\Attribute\AsCommand;
 use Illuminate\Foundation\Console\ViewCacheCommand as BladeViewCacheCommand;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -46,7 +46,7 @@ class ViewCacheCommand extends BladeViewCacheCommand
             $prefix = $this->output->isVeryVerbose() ? '<fg=yellow;options=bold>DIR</> ' : '';
             $output = '';
             $this->components->task(
-                $prefix.$path,
+                $prefix . $path,
                 function () use ($compiler, $path, &$output) {
                     $output = $this->compilePath($path, $compiler);
                 },
@@ -81,7 +81,7 @@ class ViewCacheCommand extends BladeViewCacheCommand
 
         foreach ($files as $file) {
             $components->task(
-                '    '.$file->getRelativePathname(),
+                '    ' . $file->getRelativePathname(),
                 fn() => $compiler->compile($file->getRealPath() ?: ''),
             );
         }

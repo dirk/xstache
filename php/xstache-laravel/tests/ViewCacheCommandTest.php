@@ -4,20 +4,15 @@ declare(strict_types=1);
 
 namespace Tests;
 
-use Illuminate\Console\OutputStyle;
-use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Testing\Concerns\TestViews;
-use Override;
-use PHPUnit\Framework\MockObject\MockObject;
 use Spatie\Snapshots\MatchesSnapshots;
 use SplFileInfo;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Filesystem\Path;
 use Xstache\Html\Context;
-use Xstache\Laravel\Compiler;
 use Xstache\Laravel\ViewCacheCommand;
 
 class ViewCacheCommandTest extends TestCase
