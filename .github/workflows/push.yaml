@@ -49,6 +49,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
+          coverage: pcov
       - uses: ramsey/composer-install@v3
         with:
           working-directory: "php/${{ matrix.package }}"
